@@ -25,14 +25,14 @@
     switch (id) {
       case 'SR':
         return `<svg viewBox="0 0 240 96" xmlns="http://www.w3.org/2000/svg">
-          <line x1="28" y1="26" x2="78" y2="26" stroke="var(--sig-high)" stroke-width="2"/>
-          <line x1="28" y1="48" x2="78" y2="48" stroke="var(--sig-clock)" stroke-width="1.8"/>
+          <line class="dash-wire-flow" x1="28" y1="26" x2="78" y2="26" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="28" y1="48" x2="78" y2="48" stroke="var(--sig-clock)" stroke-width="1.8"/>
           <line x1="28" y1="70" x2="78" y2="70" stroke="var(--wire-inactive)" stroke-width="2"/>
           <rect x="78" y="14" width="84" height="68" rx="6" fill="var(--gate-fill)" stroke="var(--gate-stroke)" stroke-width="1.8"/>
           <polygon points="78,42 87,48 78,54" fill="none" stroke="var(--gate-stroke)" stroke-width="1.5"/>
           <text x="120" y="45" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--text-primary)">SR-FF</text>
           <text x="120" y="60" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-muted)">NOR Latch</text>
-          <line x1="162" y1="30" x2="210" y2="30" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="162" y1="30" x2="210" y2="30" stroke="var(--sig-high)" stroke-width="2"/>
           <line x1="162" y1="66" x2="210" y2="66" stroke="var(--wire-inactive)" stroke-width="2"/>
           <circle cx="210" cy="30" r="4" fill="var(--sig-high)"/>
           <circle cx="210" cy="66" r="4" fill="var(--wire-inactive)"/>
@@ -44,15 +44,15 @@
         </svg>`;
       case 'JK':
         return `<svg viewBox="0 0 240 96" xmlns="http://www.w3.org/2000/svg">
-          <line x1="28" y1="26" x2="78" y2="26" stroke="var(--sig-high)" stroke-width="2"/>
-          <line x1="28" y1="48" x2="78" y2="48" stroke="var(--sig-clock)" stroke-width="1.8"/>
-          <line x1="28" y1="70" x2="78" y2="70" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="28" y1="26" x2="78" y2="26" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="28" y1="48" x2="78" y2="48" stroke="var(--sig-clock)" stroke-width="1.8"/>
+          <line class="dash-wire-flow" x1="28" y1="70" x2="78" y2="70" stroke="var(--sig-high)" stroke-width="2"/>
           <rect x="78" y="14" width="84" height="68" rx="6" fill="var(--gate-fill)" stroke="var(--gate-stroke)" stroke-width="1.8"/>
           <polygon points="78,42 87,48 78,54" fill="none" stroke="var(--gate-stroke)" stroke-width="1.5"/>
           <text x="120" y="44" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--text-primary)">JK-FF</text>
           <text x="120" y="59" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--accent-link)">J=1 K=1 Toggle</text>
           <path d="M 180 30 L 180 8 L 58 8 L 58 22" fill="none" stroke="var(--border-strong)" stroke-dasharray="3 2" stroke-width="1.3"/>
-          <line x1="162" y1="30" x2="210" y2="30" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="162" y1="30" x2="210" y2="30" stroke="var(--sig-high)" stroke-width="2"/>
           <line x1="162" y1="66" x2="210" y2="66" stroke="var(--wire-inactive)" stroke-width="2"/>
           <circle cx="210" cy="30" r="4" fill="var(--sig-high)"/>
           <circle cx="210" cy="66" r="4" fill="var(--wire-inactive)"/>
@@ -64,13 +64,13 @@
         </svg>`;
       case 'D':
         return `<svg viewBox="0 0 240 96" xmlns="http://www.w3.org/2000/svg">
-          <line x1="28" y1="32" x2="78" y2="32" stroke="var(--sig-high)" stroke-width="2"/>
-          <line x1="28" y1="64" x2="78" y2="64" stroke="var(--sig-clock)" stroke-width="1.8"/>
+          <line class="dash-wire-flow" x1="28" y1="32" x2="78" y2="32" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="28" y1="64" x2="78" y2="64" stroke="var(--sig-clock)" stroke-width="1.8"/>
           <rect x="78" y="16" width="84" height="64" rx="6" fill="var(--gate-fill)" stroke="var(--gate-stroke)" stroke-width="1.8"/>
           <polygon points="78,58 87,64 78,70" fill="none" stroke="var(--gate-stroke)" stroke-width="1.5"/>
           <text x="120" y="45" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--text-primary)">D-FF</text>
           <text x="120" y="60" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-muted)">Data Latch</text>
-          <line x1="162" y1="32" x2="210" y2="32" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="162" y1="32" x2="210" y2="32" stroke="var(--sig-high)" stroke-width="2"/>
           <line x1="162" y1="64" x2="210" y2="64" stroke="var(--wire-inactive)" stroke-width="2"/>
           <circle cx="210" cy="32" r="4" fill="var(--sig-high)"/>
           <circle cx="210" cy="64" r="4" fill="var(--wire-inactive)"/>
@@ -81,13 +81,13 @@
         </svg>`;
       case 'T':
         return `<svg viewBox="0 0 240 96" xmlns="http://www.w3.org/2000/svg">
-          <line x1="28" y1="32" x2="78" y2="32" stroke="var(--sig-high)" stroke-width="2"/>
-          <line x1="28" y1="64" x2="78" y2="64" stroke="var(--sig-clock)" stroke-width="1.8"/>
+          <line class="dash-wire-flow" x1="28" y1="32" x2="78" y2="32" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="28" y1="64" x2="78" y2="64" stroke="var(--sig-clock)" stroke-width="1.8"/>
           <rect x="78" y="16" width="84" height="64" rx="6" fill="var(--gate-fill)" stroke="var(--gate-stroke)" stroke-width="1.8"/>
           <polygon points="78,58 87,64 78,70" fill="none" stroke="var(--gate-stroke)" stroke-width="1.5"/>
           <text x="120" y="45" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--text-primary)">T-FF</text>
           <text x="120" y="60" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--accent-link)">÷2 Toggle</text>
-          <line x1="162" y1="32" x2="210" y2="32" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="162" y1="32" x2="210" y2="32" stroke="var(--sig-high)" stroke-width="2"/>
           <line x1="162" y1="64" x2="210" y2="64" stroke="var(--wire-inactive)" stroke-width="2"/>
           <circle cx="210" cy="32" r="4" fill="var(--sig-high)"/>
           <circle cx="210" cy="64" r="4" fill="var(--wire-inactive)"/>
@@ -102,11 +102,11 @@
           <text x="35" y="33" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-primary)">SW</text>
           <rect x="16" y="54" width="38" height="22" rx="4" fill="var(--gate-fill)" stroke="var(--gate-stroke)" stroke-width="1.5"/>
           <text x="35" y="69" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--sig-clock)">CLK</text>
-          <path d="M 54 29 C 72 29, 72 38, 92 38" fill="none" stroke="var(--sig-high)" stroke-width="2"/>
-          <path d="M 54 65 C 72 65, 72 56, 92 56" fill="none" stroke="var(--sig-clock)" stroke-width="2"/>
+          <path class="dash-wire-flow" d="M 54 29 C 72 29, 72 38, 92 38" fill="none" stroke="var(--sig-high)" stroke-width="2"/>
+          <path class="dash-wire-flow" d="M 54 65 C 72 65, 72 56, 92 56" fill="none" stroke="var(--sig-clock)" stroke-width="2"/>
           <path d="M 92 26 L 118 26 A 21 21 0 0 1 118 68 L 92 68 Z" fill="var(--gate-fill)" stroke="var(--gate-stroke)" stroke-width="1.8"/>
           <text x="112" y="50" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--text-primary)">AND</text>
-          <line x1="139" y1="47" x2="180" y2="47" stroke="var(--sig-high)" stroke-width="2"/>
+          <line class="dash-wire-flow" x1="139" y1="47" x2="180" y2="47" stroke="var(--sig-high)" stroke-width="2"/>
           <circle cx="196" cy="47" r="14" fill="var(--sig-high-bg)" stroke="var(--sig-high)" stroke-width="1.8"/>
           <text x="196" y="50" text-anchor="middle" font-size="9" font-weight="700" font-family="var(--font-mono)" fill="var(--sig-high)">LED</text>
         </svg>`;
@@ -116,11 +116,11 @@
           <line x1="126" y1="10" x2="126" y2="86" stroke="var(--border-strong)" stroke-dasharray="3 2"/>
           <line x1="186" y1="10" x2="186" y2="86" stroke="var(--border-strong)" stroke-dasharray="3 2"/>
           <text x="10" y="28" font-size="9" font-weight="700" font-family="var(--font-mono)" fill="var(--text-muted)">CLK</text>
-          <path d="M 38 30 L 66 30 L 66 16 L 96 16 L 96 30 L 126 30 L 126 16 L 156 16 L 156 30 L 186 30 L 186 16 L 216 16" fill="none" stroke="var(--sig-clock)" stroke-width="2"/>
+          <path class="dash-wire-flow" d="M 38 30 L 66 30 L 66 16 L 96 16 L 96 30 L 126 30 L 126 16 L 156 16 L 156 30 L 186 30 L 186 16 L 216 16" fill="none" stroke="var(--sig-clock)" stroke-width="2"/>
           <text x="10" y="54" font-size="9" font-weight="700" font-family="var(--font-mono)" fill="var(--text-muted)">IN</text>
           <path d="M 38 56 L 52 56 L 52 42 L 140 42 L 140 56 L 216 56" fill="none" stroke="var(--text-primary)" stroke-width="2"/>
           <text x="10" y="80" font-size="9" font-weight="700" font-family="var(--font-mono)" fill="var(--text-muted)">Q</text>
-          <path d="M 38 82 L 66 82 L 66 68 L 186 68 L 186 82 L 216 82" fill="none" stroke="var(--sig-high)" stroke-width="2.2"/>
+          <path class="dash-wire-flow" d="M 38 82 L 66 82 L 66 68 L 186 68 L 186 82 L 216 82" fill="none" stroke="var(--sig-high)" stroke-width="2.2"/>
         </svg>`;
       default:
         return '';

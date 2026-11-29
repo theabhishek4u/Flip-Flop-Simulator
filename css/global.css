@@ -72,6 +72,21 @@ p {
 .text-unknown { color: var(--sig-unknown); }
 .text-accent { color: var(--accent-primary); }
 
+@keyframes viewFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.main-content > * {
+  animation: viewFadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media print {
   .no-print,
   .sidebar,
