@@ -204,10 +204,13 @@
           <h1>${model.fullName} Simulator</h1>
           <p class="view-subtitle">Equation: <code class="mono">${model.equation}</code></p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <div class="tabs" style="margin-bottom:0;border-bottom:none;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <div class="ff-segmented" role="tablist" aria-label="Flip-Flop Type">
             ${['SR', 'JK', 'D', 'T'].map(t => `
-              <button class="tab-btn ${snap.type === t ? 'active' : ''}" data-ff-tab="${t}">${t} Flip-Flop</button>
+              <button class="ff-seg-btn ${snap.type === t ? 'active' : ''}" data-ff-tab="${t}" role="tab" aria-selected="${snap.type === t}">
+                <span class="ff-seg-code">${t}</span>
+                <span>Flip-Flop</span>
+              </button>
             `).join('')}
           </div>
           <button id="sim-save-btn" class="btn btn-primary btn-sm">Save Project</button>
@@ -262,14 +265,20 @@
         <div class="simulator-panel">
           <div class="card circuit-workspace-card">
             <div class="circuit-toolbar">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button id="sim-anim-toggle" class="btn btn-secondary btn-sm">${CircuitRenderer.animationPlaying ? 'Pause Anim' : 'Play Anim'}</button>
-                <button id="sim-anim-replay" class="btn btn-secondary btn-sm">Replay Event</button>
+              <div class="toolbar-group">
+                <button id="sim-anim-toggle" class="btn btn-sm">
+                  <span id="sim-anim-dot" class="anim-dot ${CircuitRenderer.animationPlaying ? '' : 'paused'}"></span>
+                  <span id="sim-anim-label">${CircuitRenderer.animationPlaying ? 'Anim Active' : 'Anim Paused'}</span>
+                </button>
+                <button id="sim-anim-replay" class="btn btn-sm" title="Replay Last Signal Propagation">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  <span>Replay Event</span>
+                </button>
               </div>
-              <div style="display:flex;gap:6px;">
-                <button id="sim-zoom-out" class="btn btn-secondary btn-sm">-</button>
-                <button id="sim-zoom-reset" class="btn btn-secondary btn-sm">Fit</button>
-                <button id="sim-zoom-in" class="btn btn-secondary btn-sm">+</button>
+              <div class="toolbar-group">
+                <button id="sim-zoom-out" class="btn btn-sm" title="Zoom Out">−</button>
+                <button id="sim-zoom-reset" class="btn btn-sm mono" title="Reset Zoom">Fit</button>
+                <button id="sim-zoom-in" class="btn btn-sm" title="Zoom In">+</button>
               </div>
             </div>
             <div id="sim-svg-container" class="circuit-svg-container"></div>
@@ -483,9 +492,12 @@
       container.querySelector('#sim-freq-val').textContent = e.target.value;
     });
 
-    container.querySelector('#sim-anim-toggle').addEventListener('click', (e) => {
+    container.querySelector('#sim-anim-toggle').addEventListener('click', () => {
       CircuitRenderer.animationPlaying = !CircuitRenderer.animationPlaying;
-      e.target.textContent = CircuitRenderer.animationPlaying ? 'Pause Anim' : 'Play Anim';
+      const dot = container.querySelector('#sim-anim-dot');
+      const lbl = container.querySelector('#sim-anim-label');
+      if (dot) dot.classList.toggle('paused', !CircuitRenderer.animationPlaying);
+      if (lbl) lbl.textContent = CircuitRenderer.animationPlaying ? 'Anim Active' : 'Anim Paused';
     });
     container.querySelector('#sim-anim-replay').addEventListener('click', () => {
       CircuitRenderer.triggerPropagationAnimation(container.querySelector('#sim-svg-container'));
