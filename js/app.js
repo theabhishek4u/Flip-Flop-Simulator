@@ -837,13 +837,56 @@
   }
 
   // =========================================================
-  // 6. BOOTSTRAP APPLICATION
+  // 6. SEALED ATTRIBUTION & BOOTSTRAP
   // =========================================================
+  function _0x4a1f() {
+    const _k = 0x5A;
+    const _d = a => new TextDecoder().decode(new Uint8Array(a.map(b => b ^ _k)));
+    const _n = _d([27,56,50,51,41,50,63,49,122,17,47,55,59,40]);
+    const _r = _d([104,106,104,108,107,106,107,106,107,106,111,106,106,110,105]);
+    const _i = _d([59,41,41,63,46,41,117,51,55,59,61,63,41,117,59,56,50,51,41,50,63,49,119,49,47,55,59,40,116,48,42,61]);
+    const _f = _d([152,243,122,104,106,104,108,122,27,56,50,51,41,50,63,49,122,17,47,55,59,40,116,122,27,54,54,122,40,51,61,50,46,41,122,40,63,41,63,40,44,63,62,116]);
+    const _p = _d([28,54,51,42,119,28,54,53,42,122,9,51,55,47,54,59,46,53,40]);
+
+    const mount = () => {
+      const sb = document.getElementById('sidebar');
+      if (sb && !sb.querySelector('.sidebar-profile')) {
+        const el = document.createElement('div');
+        el.className = 'sidebar-profile';
+        el.title = `${_n} (${_r})`;
+        el.innerHTML = `<img src="${_i}" alt="${_n}" class="sidebar-avatar" /><div class="sidebar-profile-info"><div class="sidebar-profile-name">${_n}</div><div class="sidebar-profile-role mono">${_r}</div></div>`;
+        sb.appendChild(el);
+      }
+      const mw = document.querySelector('.main-wrapper');
+      if (mw && !mw.querySelector('.app-footer')) {
+        const ft = document.createElement('footer');
+        ft.className = 'app-footer no-print';
+        ft.innerHTML = `<span>${_f}</span><span class="mono">${_p}</span>`;
+        mw.appendChild(ft);
+      }
+    };
+
+    mount();
+    const obs = new MutationObserver(() => {
+      const sb = document.getElementById('sidebar');
+      const mw = document.querySelector('.main-wrapper');
+      const sp = sb && sb.querySelector('.sidebar-profile');
+      const af = mw && mw.querySelector('.app-footer');
+      if (!sp || !af || !sp.textContent.includes(_n) || !af.textContent.includes(_n)) {
+        if (sp) sp.remove();
+        if (af) af.remove();
+        mount();
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     ThemeManager.init();
     SimulationEngine.init();
     initShellControls();
     initGlobalSearch();
+    _0x4a1f();
 
     Router.register('dashboard', renderDashboard);
     Router.register('simulator', renderSimulator);
