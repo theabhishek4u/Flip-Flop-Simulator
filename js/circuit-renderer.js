@@ -147,6 +147,32 @@
       return `<path class="wire ${sigClass(val)}" data-stage="${stage}" d="${d}"/>`;
     },
 
+    junction(x, y, val) {
+      return `<circle cx="${x}" cy="${y}" r="3.8" fill="${sigColor(val)}" stroke="var(--canvas-bg)" stroke-width="1"/>`;
+    },
+
+    signalTag(x, y, val) {
+      return `
+        <g>
+          <rect x="${x - 10}" y="${y - 9}" width="20" height="16" rx="4" fill="var(--bg-surface)" stroke="${sigColor(val)}" stroke-width="1.2"/>
+          <text x="${x}" y="${y + 3}" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="${sigColor(val)}">${val}</text>
+        </g>
+      `;
+    },
+
+    legend() {
+      return `
+        <g transform="translate(20, 368)">
+          <circle cx="8" cy="8" r="4" fill="var(--sig-high)"/>
+          <text x="16" y="12" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">1 HIGH</text>
+          <circle cx="72" cy="8" r="4" fill="var(--sig-low)"/>
+          <text x="80" y="12" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">0 LOW</text>
+          <circle cx="132" cy="8" r="4" fill="var(--sig-unknown)"/>
+          <text x="140" y="12" font-size="10" font-family="var(--font-mono)" fill="var(--text-muted)">X INVALID</text>
+        </g>
+      `;
+    },
+
     gate(type, x, y, label) {
       return `
         <g class="gate-group" data-comp="${type}" tabindex="0" role="button" aria-label="Inspect ${type} Gate">
@@ -179,13 +205,20 @@
         ${this.wire('M 264 112 L 420 112', topSteerOut, 2)}
         ${this.wire('M 264 288 L 420 288', botSteerOut, 2)}
 
-        <!-- Cross-Coupled Feedback Wires -->
-        ${this.wire('M 474 124 L 540 124 L 540 185 L 385 240 L 385 264 L 420 264', Q, 3)}
-        ${this.wire('M 474 276 L 540 276 L 540 215 L 385 160 L 385 136 L 420 136', QBar, 3)}
+        <!-- Orthogonal Cross-Coupled Feedback Wires -->
+        ${this.wire('M 474 124 L 540 124 L 540 184 L 380 184 L 380 264 L 420 264', Q, 3)}
+        ${this.wire('M 474 276 L 540 276 L 540 216 L 394 216 L 394 136 L 420 136', QBar, 3)}
 
         <!-- Output Wires -->
         ${this.wire('M 540 124 L 660 124', Q, 3)}
         ${this.wire('M 540 276 L 660 276', QBar, 3)}
+
+        <!-- Junctions & Intermediate Signal Tags -->
+        ${this.junction(160, 200, clk)}
+        ${this.junction(540, 124, Q)}
+        ${this.junction(540, 276, QBar)}
+        ${this.signalTag(330, 112, topSteerOut)}
+        ${this.signalTag(330, 288, botSteerOut)}
 
         <!-- Gates -->
         ${this.gate(steerGate, 210, 112, `${steerGate}1`)}
@@ -203,6 +236,7 @@
         <text x="380" y="34" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-secondary)">
           Clocked SR Flip-Flop (${isNand ? 'NAND' : 'NOR'} Cross-Coupled Topology)
         </text>
+        ${this.legend()}
       `;
     },
 
@@ -214,8 +248,8 @@
 
       return `
         <!-- Feedback from Q and QBar to input NANDs -->
-        ${this.wire('M 560 124 L 560 55 L 155 55 L 155 96 L 210 96', QBar, 1)}
-        ${this.wire('M 560 276 L 560 345 L 155 345 L 155 304 L 210 304', Q, 1)}
+        ${this.wire('M 560 276 L 580 276 L 580 55 L 155 55 L 155 96 L 210 96', QBar, 1)}
+        ${this.wire('M 560 124 L 600 124 L 600 345 L 155 345 L 155 304 L 210 304', Q, 1)}
 
         <!-- Inputs J, CLK, K -->
         ${this.wire('M 90 112 L 210 112', J, 1)}
@@ -227,13 +261,22 @@
         ${this.wire('M 264 112 L 420 112', topOut, 2)}
         ${this.wire('M 264 288 L 420 288', botOut, 2)}
 
-        <!-- Cross-coupled latch -->
-        ${this.wire('M 474 124 L 540 124 L 540 185 L 385 240 L 385 264 L 420 264', Q, 3)}
-        ${this.wire('M 474 276 L 540 276 L 540 215 L 385 160 L 385 136 L 420 136', QBar, 3)}
+        <!-- Orthogonal Cross-coupled latch -->
+        ${this.wire('M 474 124 L 540 124 L 540 184 L 380 184 L 380 264 L 420 264', Q, 3)}
+        ${this.wire('M 474 276 L 540 276 L 540 216 L 394 216 L 394 136 L 420 136', QBar, 3)}
 
         <!-- Outputs -->
         ${this.wire('M 540 124 L 660 124', Q, 3)}
         ${this.wire('M 540 276 L 660 276', QBar, 3)}
+
+        <!-- Junctions & Signal Tags -->
+        ${this.junction(175, 200, clk)}
+        ${this.junction(540, 124, Q)}
+        ${this.junction(540, 276, QBar)}
+        ${this.junction(600, 124, Q)}
+        ${this.junction(580, 276, QBar)}
+        ${this.signalTag(330, 112, topOut)}
+        ${this.signalTag(330, 288, botOut)}
 
         ${this.gate('NAND', 210, 112, 'NAND1 (J)')}
         ${this.gate('NAND', 210, 288, 'NAND2 (K)')}
@@ -249,6 +292,7 @@
         <text x="380" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-secondary)">
           Edge-Triggered JK Flip-Flop
         </text>
+        ${this.legend()}
       `;
     },
 
@@ -323,13 +367,21 @@
         ${this.wire('M 274 112 L 420 112', sSteer, 2)}
         ${this.wire('M 274 288 L 420 288', rSteer, 2)}
 
-        <!-- Cross coupled -->
-        ${this.wire('M 474 124 L 540 124 L 540 185 L 385 240 L 385 264 L 420 264', Q, 3)}
-        ${this.wire('M 474 276 L 540 276 L 540 215 L 385 160 L 385 136 L 420 136', QBar, 3)}
+        <!-- Orthogonal Cross coupled -->
+        ${this.wire('M 474 124 L 540 124 L 540 184 L 380 184 L 380 264 L 420 264', Q, 3)}
+        ${this.wire('M 474 276 L 540 276 L 540 216 L 394 216 L 394 136 L 420 136', QBar, 3)}
 
         <!-- Outputs -->
         ${this.wire('M 540 124 L 660 124', Q, 3)}
         ${this.wire('M 540 276 L 660 276', QBar, 3)}
+
+        <!-- Junctions & Signal Tags -->
+        ${this.junction(125, 100, D)}
+        ${this.junction(195, 200, clk)}
+        ${this.junction(540, 124, Q)}
+        ${this.junction(540, 276, QBar)}
+        ${this.signalTag(330, 112, sSteer)}
+        ${this.signalTag(330, 288, rSteer)}
 
         ${this.gate('NOT', 150, 300, 'NOT')}
         ${this.gate('NAND', 220, 112, 'NAND1')}
@@ -345,6 +397,7 @@
         <text x="380" y="34" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-secondary)">
           Edge-Triggered D (Data) Flip-Flop
         </text>
+        ${this.legend()}
       `;
     },
 

@@ -285,6 +285,14 @@
               <strong>Forbidden Input Combination (S=1, R=1):</strong> Both outputs are driven simultaneously, breaking Q̅ = NOT(Q). Avoid S=R=1 in SR latches!
             </div>
           </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Live Timing Waveform</span>
+              <button id="sim-open-timing" class="btn btn-secondary btn-sm">Full Analyzer →</button>
+            </div>
+            <div id="sim-mini-waveform" class="waveform-container" style="max-height:220px;"></div>
+          </div>
         </div>
 
         <!-- Right: Output Monitor -->
@@ -294,6 +302,13 @@
               <span class="card-title">Output Monitor</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;" id="sim-output-monitor"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Quick Truth Table</span>
+            </div>
+            <div id="sim-quick-tt" class="table-wrap"></div>
           </div>
 
           <div class="card">
@@ -347,13 +362,52 @@
       const qClass = s.state.Q === 1 ? 'high' : (s.state.Q === 'X' ? 'invalid' : '');
       const qbClass = s.state.QBar === 1 ? 'high' : (s.state.QBar === 'X' ? 'invalid' : '');
       mon.innerHTML = `
-        <div class="output-metric"><span>Output Q</span><span style="display:flex;align-items:center;gap:8px;"><span class="led ${qClass}"></span><strong class="mono">${s.state.Q}</strong></span></div>
-        <div class="output-metric"><span>Output Q̅</span><span style="display:flex;align-items:center;gap:8px;"><span class="led ${qbClass}"></span><strong class="mono">${s.state.QBar}</strong></span></div>
+        <div class="output-hero-grid">
+          <div class="output-hero-box ${s.state.Q === 1 ? 'is-high' : (s.state.Q === 'X' ? 'is-invalid' : '')}">
+            <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-muted);font-weight:600;">
+              <span class="led ${qClass}"></span><span>Q OUTPUT</span>
+            </div>
+            <div class="output-hero-val">${s.state.Q}</div>
+            <span class="badge ${s.state.Q === 1 ? 'badge-high' : (s.state.Q === 'X' ? 'badge-invalid' : 'badge-low')}">${s.state.Q === 1 ? 'HIGH' : (s.state.Q === 'X' ? 'INVALID' : 'LOW')}</span>
+          </div>
+          <div class="output-hero-box ${s.state.QBar === 1 ? 'is-high' : (s.state.QBar === 'X' ? 'is-invalid' : '')}">
+            <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-muted);font-weight:600;">
+              <span class="led ${qbClass}"></span><span>Q̅ OUTPUT</span>
+            </div>
+            <div class="output-hero-val">${s.state.QBar}</div>
+            <span class="badge ${s.state.QBar === 1 ? 'badge-high' : (s.state.QBar === 'X' ? 'badge-invalid' : 'badge-low')}">${s.state.QBar === 1 ? 'HIGH' : (s.state.QBar === 'X' ? 'INVALID' : 'LOW')}</span>
+          </div>
+        </div>
         <div class="output-metric"><span>Previous Q</span><strong class="mono">${s.previousState.Q}</strong></div>
         <div class="output-metric"><span>Inputs</span><strong class="mono">${Object.entries(s.inputs).map(([k, v]) => `${k}=${v}`).join(', ')}</strong></div>
         <div class="output-metric"><span>Operation</span><strong>${StateManager.escapeHtml(s.lastOperation)}</strong></div>
         <div class="output-metric"><span>Last Transition</span><strong class="mono">${StateManager.escapeHtml(s.lastTransition)}</strong></div>
       `;
+
+      // Live Mini Waveform
+      const miniWf = container.querySelector('#sim-mini-waveform');
+      if (miniWf) {
+        miniWf.innerHTML = WaveformEngine.buildWaveformSVG(SimulationEngine.history.slice(-14), s.type, 44);
+        miniWf.scrollLeft = miniWf.scrollWidth;
+      }
+
+      // Quick Truth Table
+      const quickTt = container.querySelector('#sim-quick-tt');
+      if (quickTt) {
+        const rows = m.getTruthTable();
+        const ins = m.inputs;
+        quickTt.innerHTML = `
+          <table class="data-table">
+            <thead><tr>${ins.map(i => `<th>${i}</th>`).join('')}<th>Q</th><th>Q+</th><th>Op</th></tr></thead>
+            <tbody>
+              ${rows.map(r => {
+                const match = ins.every(i => Number(s.inputs[i]) === Number(r[i])) && String(s.state.Q) === String(r.prevQ);
+                return `<tr class="${match ? 'active-row' : ''}">${ins.map(i => `<td class="mono">${r[i]}</td>`).join('')}<td class="mono">${r.prevQ}</td><td class="mono">${r.nextQ}</td><td>${r.op}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+      }
 
       // Explanation & Invalid alert
       container.querySelector('#sim-explanation').textContent = s.explanation;
@@ -448,6 +502,10 @@
     container.querySelector('#sim-save-btn').addEventListener('click', () => {
       ProjectManager.promptSaveSimulatorProject();
     });
+    const openTimingBtn = container.querySelector('#sim-open-timing');
+    if (openTimingBtn) {
+      openTimingBtn.addEventListener('click', () => Router.navigate('timing'));
+    }
 
     // Subscribe to simulation updates while on simulator route
     const unsub = StateManager.on('sim:updated', () => {

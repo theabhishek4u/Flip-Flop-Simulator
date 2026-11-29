@@ -60,7 +60,8 @@
 
 .wire.sig-1 {
   stroke: var(--sig-high);
-  stroke-width: 3;
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 4px var(--sig-high-glow));
 }
 
 .wire.sig-0 {
@@ -75,6 +76,42 @@
 .wire.sig-Z {
   stroke: var(--sig-z);
   stroke-dasharray: 3 4;
+}
+
+.output-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.output-hero-box {
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.output-hero-box.is-high {
+  border-color: var(--sig-high);
+  background: var(--sig-high-bg);
+}
+
+.output-hero-box.is-invalid {
+  border-color: var(--sig-invalid);
+  background: var(--sig-invalid-bg);
+}
+
+.output-hero-val {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .wire.propagating {
