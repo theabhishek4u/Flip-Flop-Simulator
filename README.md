@@ -2,6 +2,8 @@
 
 **Learn. Build. Simulate. Analyze.**
 
+**Live Demo:** [https://theabhishek4u.github.io/Flip-Flop-Simulator/#dashboard](https://theabhishek4u.github.io/Flip-Flop-Simulator/#dashboard)
+
 An interactive, zero-backend **Digital Electronics Virtual Laboratory** built with **HTML5, CSS3, Vanilla JavaScript, SVG, IndexedDB, and LocalStorage**. Designed for **MEC1013 (Digital Electronics and Computer Organization)** to help students visualize, simulate, design, and analyze sequential logic circuits in real time.
 
 ---
@@ -143,6 +145,7 @@ Then visit `http://localhost:8080`.
 - **Roll Number:** `202610101050043`
 - **Course:** Digital Electronics and Computer Organization (`MEC1013`) — MCA (1st Year / 1st Sem.)
 - **Institution:** Shri Ramswaroop Memorial University (Department of CSIS)
+- **Live URL:** [Flip-Flop Simulator — Digital Electronics Virtual Laboratory](https://theabhishek4u.github.io/Flip-Flop-Simulator/#dashboard)
 - **Repository:** [theabhishek4u/Flip-Flop-Simulator](https://github.com/theabhishek4u/Flip-Flop-Simulator)
 
 ---

@@ -559,6 +559,7 @@
             <div class="output-metric"><span>Developer</span><strong>Abhishek Kumar</strong></div>
             <div class="output-metric"><span>Roll Number</span><strong class="mono">202610101050043</strong></div>
             <div class="output-metric"><span>Application</span><strong>Flip-Flop Simulator</strong></div>
+            <div class="output-metric"><span>Live URL</span><a href="https://theabhishek4u.github.io/Flip-Flop-Simulator/#dashboard" target="_blank" rel="noopener noreferrer" style="color:var(--accent-link);font-weight:600;">GitHub Pages ↗</a></div>
           </div>
           <p style="margin-top:12px;font-size:0.875rem;">
             <strong>Overview:</strong> Flip-Flop Simulator is a 100% client-side Digital Electronics Virtual Laboratory built with HTML5, CSS3, Vanilla JavaScript, SVG graphics, and IndexedDB/LocalStorage. It combines interactive gate-level circuit simulation, deterministic clock control, real-time timing waveforms, drag-and-drop circuit design, and guided virtual experiments without requiring any backend server.
