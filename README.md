@@ -30,6 +30,48 @@ An interactive, zero-backend **Digital Electronics Virtual Laboratory** built wi
 
 ---
 
+## Screenshots
+
+### Interactive Dashboard
+![Interactive Dashboard](assets/images/dashboard.png)
+
+### Flip-Flop Simulator (Orthogonal SVG Schematic & Live Waveform)
+![Flip-Flop Simulator](assets/images/simulator.png)
+
+### Drag-and-Drop Circuit Designer
+![Circuit Designer](assets/images/circuit-designer.png)
+
+### Virtual Experiment Lab
+![Virtual Experiment Lab](assets/images/virtual-lab.png)
+
+---
+
+## System Architecture & Logic Diagrams
+
+### 1. Simulation & Rendering Pipeline
+
+```mermaid
+flowchart LR
+    UI["Input Switches & Controls"] --> SIM["SimulationEngine (0, 1, X, Z)"]
+    CLK["ClockEngine (Manual / Auto / Edge)"] --> SIM
+    SIM -->|"State & Event History"| SVG["CircuitRenderer (Orthogonal SVG)"]
+    SIM -->|"Event Stream"| WF["WaveformEngine (Timing Diagram)"]
+    SIM -->|"Live Row Match"| TT["Quick Truth Table"]
+    SIM -->|"Recorded Steps"| LAB["Virtual Experiment Lab"]
+```
+
+### 2. Master-Slave JK Two-Phase Operation (Race-Around Prevention)
+
+```mermaid
+flowchart TD
+    IN["Inputs: J, K, CLK"] --> P1{"CLK = 1 (Rising Phase)"}
+    P1 -->|"Yes"| M["Master Latch Samples J & K (Slave Isolated)"]
+    M --> P2{"CLK = 0 (Falling Phase)"}
+    P2 -->|"Yes"| S["Master Locked -> Slave Transfers Qm to Q"]
+```
+
+---
+
 ## Project Structure
 
 ```text
@@ -41,7 +83,12 @@ Digital/
 ├── Research_Paper_Flip_Flop_Simulator_Abhishek_Kumar.pdf
 ├── assets/
 │   ├── icons/favicon.svg               # Custom Flip-Flop IC SVG icon
-│   └── images/abhishek-kumar.jpg       # Developer profile avatar
+│   └── images/
+│       ├── abhishek-kumar.jpg          # Developer profile avatar
+│       ├── dashboard.png               # Dashboard screenshot
+│       ├── simulator.png               # Simulator screenshot
+│       ├── circuit-designer.png        # Circuit Designer screenshot
+│       └── virtual-lab.png             # Virtual Lab screenshot
 ├── css/
 │   ├── reset.css                       # CSS reset
 │   ├── variables.css                   # Geist typography, spacing & radius tokens
