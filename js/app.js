@@ -86,7 +86,7 @@
           <rect x="78" y="16" width="84" height="64" rx="6" fill="var(--gate-fill)" stroke="var(--gate-stroke)" stroke-width="1.8"/>
           <polygon points="78,58 87,64 78,70" fill="none" stroke="var(--gate-stroke)" stroke-width="1.5"/>
           <text x="120" y="45" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--text-primary)">T-FF</text>
-          <text x="120" y="60" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--accent-link)">f_out = f_clk / 2</text>
+          <text x="120" y="60" text-anchor="middle" font-size="9" font-family="var(--font-mono)" fill="var(--accent-link)">÷2 Toggle</text>
           <line x1="162" y1="32" x2="210" y2="32" stroke="var(--sig-high)" stroke-width="2"/>
           <line x1="162" y1="64" x2="210" y2="64" stroke="var(--wire-inactive)" stroke-width="2"/>
           <circle cx="210" cy="32" r="4" fill="var(--sig-high)"/>
@@ -146,36 +146,13 @@
       <section class="hero-banner">
         <div class="hero-content">
           <span class="hero-tag">Learn. Build. Simulate. Analyze.</span>
-          <h1 class="hero-title">FLIPFLOP LAB PRO</h1>
+          <h1 class="hero-title">FLIPFLOP LAB</h1>
           <p class="hero-subtitle">Explore Digital Electronics Through Real-Time Interactive Simulation.</p>
           <div class="hero-actions">
             <button class="btn btn-primary btn-lg" id="dash-launch-sim">Launch Simulator</button>
             <button class="btn btn-secondary btn-lg" id="dash-explore-lab">Explore Virtual Lab</button>
             <button class="btn btn-outline btn-lg" id="dash-learn-fund">Learn Fundamentals</button>
           </div>
-        </div>
-      </section>
-
-      <section class="stats-grid" aria-label="Laboratory Statistics">
-        <div class="stat-card">
-          <div class="stat-label">Flip-Flop Types</div>
-          <div class="stat-value">4</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Completed Experiments</div>
-          <div class="stat-value">${completedExp} / 8</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Quiz Best Score</div>
-          <div class="stat-value">${quizProg.bestScore}%</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Saved Projects</div>
-          <div class="stat-value">${projects.length}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Learning Modules</div>
-          <div class="stat-value">4</div>
         </div>
       </section>
 
@@ -197,30 +174,6 @@
             <button class="btn btn-secondary btn-sm" data-quick-route="${c.route}" ${c.ff ? `data-quick-ff="${c.ff}"` : ''}>Open ${c.title}</button>
           </div>
         `).join('')}
-      </section>
-
-      <section class="card">
-        <div class="card-header">
-          <span class="card-title">Recent Activity</span>
-        </div>
-        <div class="activity-list">
-          <div class="activity-item">
-            <div class="activity-item-label">Recently Opened Simulator</div>
-            <div class="activity-item-value">${activity.recentSimulator ? StateManager.escapeHtml(activity.recentSimulator.name) : 'None yet'}</div>
-          </div>
-          <div class="activity-item">
-            <div class="activity-item-label">Recently Saved Project</div>
-            <div class="activity-item-value">${activity.recentProject ? StateManager.escapeHtml(activity.recentProject.name) : 'None yet'}</div>
-          </div>
-          <div class="activity-item">
-            <div class="activity-item-label">Last Completed Experiment</div>
-            <div class="activity-item-value">${activity.lastExperiment ? StateManager.escapeHtml(activity.lastExperiment.title) : 'None yet'}</div>
-          </div>
-          <div class="activity-item">
-            <div class="activity-item-label">Latest Quiz Result</div>
-            <div class="activity-item-value">${activity.latestQuiz ? `${StateManager.escapeHtml(activity.latestQuiz.category)} — ${StateManager.escapeHtml(activity.latestQuiz.score)}` : 'No attempts yet'}</div>
-          </div>
-        </div>
       </section>
     `;
 
