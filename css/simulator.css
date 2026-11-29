@@ -1,0 +1,148 @@
+.simulator-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr 300px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.simulator-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.circuit-workspace-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.circuit-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface-muted);
+}
+
+.circuit-svg-container {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  background-color: var(--canvas-bg);
+  background-image: radial-gradient(var(--canvas-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.circuit-svg-container svg {
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+/* Signal Wire Styles */
+.wire {
+  fill: none;
+  stroke: var(--wire-inactive);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--transition-fast);
+}
+
+.wire.sig-1 {
+  stroke: var(--sig-high);
+  stroke-width: 3;
+}
+
+.wire.sig-0 {
+  stroke: var(--sig-low);
+}
+
+.wire.sig-X {
+  stroke: var(--sig-unknown);
+  stroke-dasharray: 6 4;
+}
+
+.wire.sig-Z {
+  stroke: var(--sig-z);
+  stroke-dasharray: 3 4;
+}
+
+.wire.propagating {
+  stroke-dasharray: 10 6;
+  animation: wireFlow 0.5s linear infinite;
+}
+
+@keyframes wireFlow {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+
+.gate-body {
+  fill: var(--gate-fill);
+  stroke: var(--gate-stroke);
+  stroke-width: 2;
+  transition: stroke var(--transition-fast), fill var(--transition-fast);
+}
+
+.gate-group {
+  cursor: pointer;
+}
+
+.gate-group:hover .gate-body,
+.gate-group.selected .gate-body {
+  stroke: var(--accent-primary);
+  stroke-width: 2.5;
+}
+
+.pin-dot {
+  transition: fill var(--transition-fast), r var(--transition-fast);
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.control-row:last-child {
+  border-bottom: none;
+}
+
+.output-metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-surface-muted);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+}
+
+.sim-explanation-box {
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface-muted);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.clock-mini-wave {
+  height: 44px;
+  background: var(--canvas-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}

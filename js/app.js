@@ -1,0 +1,668 @@
+(function (global) {
+  'use strict';
+
+  const {
+    StateManager,
+    ThemeManager,
+    SimulationEngine,
+    ClockEngine,
+    CircuitRenderer,
+    TruthTableExplorer,
+    WaveformEngine,
+    CircuitBuilder,
+    LearningCenter,
+    ExperimentLab,
+    QuizEngine,
+    ProjectManager,
+    Router,
+    FlipFlops
+  } = global.FFLab;
+
+  // =========================================================
+  // 1. DASHBOARD VIEW
+  // =========================================================
+  async function renderDashboard(container) {
+    const completedExp = Object.keys(StateManager.getCompletedExperiments()).length;
+    const quizProg = StateManager.getQuizProgress();
+    const projects = await ProjectManager.listProjects();
+    const activity = StateManager.getActivity();
+
+    const quickCards = [
+      { id: 'SR', title: 'SR Flip-Flop', desc: 'Set-Reset memory element with NOR/NAND topologies and forbidden state guard.', preview: 'Q+ = S + R̅·Q', route: 'simulator', ff: 'SR' },
+      { id: 'JK', title: 'JK Flip-Flop', desc: 'Universal toggle Flip-Flop with Edge-Triggered and Master-Slave modes.', preview: 'Q+ = J·Q̅ + K̅·Q', route: 'simulator', ff: 'JK' },
+      { id: 'D', title: 'D Flip-Flop', desc: 'Data / Delay Flip-Flop for clean single-bit storage and registers.', preview: 'Q+ = D', route: 'simulator', ff: 'D' },
+      { id: 'T', title: 'T Flip-Flop', desc: 'Toggle Flip-Flop for binary counting and divide-by-2 frequency division.', preview: 'Q+ = T ⊕ Q', route: 'simulator', ff: 'T' },
+      { id: 'CD', title: 'Circuit Designer', desc: 'Drag-and-drop logic gates, Flip-Flops, switches, and LEDs onto a live canvas.', preview: 'Edit & Operate Modes', route: 'designer' },
+      { id: 'TA', title: 'Timing Analyzer', desc: 'Inspect real-time digital waveforms, clock edges, and event transitions.', preview: 'SVG / PNG Export', route: 'timing' }
+    ];
+
+    container.innerHTML = `
+      <section class="hero-banner">
+        <div class="hero-content">
+          <span class="hero-tag">Learn. Build. Simulate. Analyze.</span>
+          <h1 class="hero-title">FLIPFLOP LAB PRO</h1>
+          <p class="hero-subtitle">Explore Digital Electronics Through Real-Time Interactive Simulation.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="dash-launch-sim">Launch Simulator</button>
+            <button class="btn btn-secondary btn-lg" id="dash-explore-lab">Explore Virtual Lab</button>
+            <button class="btn btn-outline btn-lg" id="dash-learn-fund">Learn Fundamentals</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Laboratory Statistics">
+        <div class="stat-card">
+          <div class="stat-label">Flip-Flop Types</div>
+          <div class="stat-value">4</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Completed Experiments</div>
+          <div class="stat-value">${completedExp} / 8</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Quiz Best Score</div>
+          <div class="stat-value">${quizProg.bestScore}%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Saved Projects</div>
+          <div class="stat-value">${projects.length}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Learning Modules</div>
+          <div class="stat-value">4</div>
+        </div>
+      </section>
+
+      <h2 style="margin-bottom:14px;">Quick Access</h2>
+      <section class="quick-access-grid">
+        ${quickCards.map(c => `
+          <div class="card quick-card">
+            <div>
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                <div class="quick-card-icon">${c.id}</div>
+                <h3>${c.title}</h3>
+              </div>
+              <p style="font-size:0.875rem;margin-bottom:12px;">${c.desc}</p>
+              <div class="quick-card-preview">${c.preview}</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-quick-route="${c.route}" ${c.ff ? `data-quick-ff="${c.ff}"` : ''}>Open ${c.title}</button>
+          </div>
+        `).join('')}
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Recent Activity</span>
+        </div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-item-label">Recently Opened Simulator</div>
+            <div class="activity-item-value">${activity.recentSimulator ? StateManager.escapeHtml(activity.recentSimulator.name) : 'None yet'}</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-item-label">Recently Saved Project</div>
+            <div class="activity-item-value">${activity.recentProject ? StateManager.escapeHtml(activity.recentProject.name) : 'None yet'}</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-item-label">Last Completed Experiment</div>
+            <div class="activity-item-value">${activity.lastExperiment ? StateManager.escapeHtml(activity.lastExperiment.title) : 'None yet'}</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-item-label">Latest Quiz Result</div>
+            <div class="activity-item-value">${activity.latestQuiz ? `${StateManager.escapeHtml(activity.latestQuiz.category)} — ${StateManager.escapeHtml(activity.latestQuiz.score)}` : 'No attempts yet'}</div>
+          </div>
+        </div>
+      </section>
+    `;
+
+    container.querySelector('#dash-launch-sim').addEventListener('click', () => Router.navigate('simulator'));
+    container.querySelector('#dash-explore-lab').addEventListener('click', () => Router.navigate('virtual-lab'));
+    container.querySelector('#dash-learn-fund').addEventListener('click', () => Router.navigate('learning'));
+
+    container.querySelectorAll('[data-quick-route]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.quickFf) {
+          SimulationEngine.selectFlipFlop(btn.dataset.quickFf);
+        }
+        Router.navigate(btn.dataset.quickRoute);
+      });
+    });
+  }
+
+  // =========================================================
+  // 2. FLIP-FLOP SIMULATOR VIEW
+  // =========================================================
+  function renderSimulator(container) {
+    const snap = SimulationEngine.getSnapshot();
+    const model = SimulationEngine.getModel();
+
+    container.innerHTML = `
+      <div class="view-header">
+        <div>
+          <h1>${model.fullName} Simulator</h1>
+          <p class="view-subtitle">Equation: <code class="mono">${model.equation}</code></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div class="tabs" style="margin-bottom:0;border-bottom:none;">
+            ${['SR', 'JK', 'D', 'T'].map(t => `
+              <button class="tab-btn ${snap.type === t ? 'active' : ''}" data-ff-tab="${t}">${t} Flip-Flop</button>
+            `).join('')}
+          </div>
+          <button id="sim-save-btn" class="btn btn-primary btn-sm">Save Project</button>
+        </div>
+      </div>
+
+      <div class="simulator-layout">
+        <!-- Left: Input & Clock Control Panel -->
+        <div class="simulator-panel">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Input Controls</span>
+              <button id="sim-reset-btn" class="btn btn-secondary btn-sm">Reset</button>
+            </div>
+            ${model.topologies.length > 1 ? `
+              <div style="margin-bottom:12px;">
+                <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:4px;">Implementation Topology</label>
+                <select id="sim-topology-select" class="select">
+                  ${model.topologies.map(top => `<option value="${top.id}" ${top.id === snap.topology ? 'selected' : ''}>${top.label}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+            <div id="sim-inputs-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Clock Generator</span>
+              <span id="sim-clk-badge" class="badge badge-neutral">CLK: ${snap.clockValue}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <button id="sim-clk-pulse" class="btn btn-primary btn-sm">Clock Pulse</button>
+              <button id="sim-clk-step" class="btn btn-secondary btn-sm">Single Step</button>
+              <button id="sim-clk-auto" class="btn btn-secondary btn-sm">${ClockEngine.running && !ClockEngine.paused ? 'Pause Auto' : 'Start Auto'}</button>
+              <button id="sim-clk-stop" class="btn btn-secondary btn-sm">Stop</button>
+            </div>
+            <div class="control-row">
+              <span style="font-size:0.82rem;">Active Edge</span>
+              <select id="sim-edge-select" class="select" style="width:auto;padding:4px 8px;">
+                <option value="rising" ${snap.clockEdge === 'rising' ? 'selected' : ''}>Rising (↑)</option>
+                <option value="falling" ${snap.clockEdge === 'falling' ? 'selected' : ''}>Falling (↓)</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <span style="font-size:0.82rem;">Frequency (<span id="sim-freq-val">${ClockEngine.frequencyHz}</span> Hz)</span>
+              <input id="sim-freq-slider" type="range" min="0.5" max="4" step="0.5" value="${ClockEngine.frequencyHz}" style="width:110px;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Interactive SVG Circuit Workspace -->
+        <div class="simulator-panel">
+          <div class="card circuit-workspace-card">
+            <div class="circuit-toolbar">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="sim-anim-toggle" class="btn btn-secondary btn-sm">${CircuitRenderer.animationPlaying ? 'Pause Anim' : 'Play Anim'}</button>
+                <button id="sim-anim-replay" class="btn btn-secondary btn-sm">Replay Event</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button id="sim-zoom-out" class="btn btn-secondary btn-sm">-</button>
+                <button id="sim-zoom-reset" class="btn btn-secondary btn-sm">Fit</button>
+                <button id="sim-zoom-in" class="btn btn-secondary btn-sm">+</button>
+              </div>
+            </div>
+            <div id="sim-svg-container" class="circuit-svg-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Simulation Event Explanation</span>
+              <span class="badge badge-accent">Click any gate for datasheet</span>
+            </div>
+            <div id="sim-explanation" class="sim-explanation-box"></div>
+            <div id="sim-invalid-alert" class="alert alert-danger hidden" style="margin-top:10px;">
+              <strong>Forbidden Input Combination (S=1, R=1):</strong> Both outputs are driven simultaneously, breaking Q̅ = NOT(Q). Avoid S=R=1 in SR latches!
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Output Monitor -->
+        <div class="simulator-panel">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Output Monitor</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;" id="sim-output-monitor"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Educational Notes</span>
+            </div>
+            <div id="sim-edu-notes" style="font-size:0.83rem;color:var(--text-secondary);line-height:1.5;"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const updateSimulatorUI = () => {
+      const s = SimulationEngine.getSnapshot();
+      const m = SimulationEngine.getModel();
+
+      // Inputs
+      const inList = container.querySelector('#sim-inputs-list');
+      inList.innerHTML = Object.entries(s.inputs).map(([k, v]) => `
+        <div class="control-row">
+          <div>
+            <strong class="mono">${k}</strong>
+            <span class="badge ${v === 1 ? 'badge-high' : 'badge-low'}" style="margin-left:6px;">${v === 1 ? 'HIGH (1)' : 'LOW (0)'}</span>
+          </div>
+          <label class="logic-switch" aria-label="Toggle input ${k}">
+            <span class="logic-switch-track ${v === 1 ? 'on' : ''}" data-toggle-in="${k}">
+              <span class="logic-switch-thumb"></span>
+            </span>
+          </label>
+        </div>
+      `).join('');
+
+      inList.querySelectorAll('[data-toggle-in]').forEach(el => {
+        el.addEventListener('click', () => {
+          const k = el.dataset.toggleIn;
+          SimulationEngine.setInput(k, SimulationEngine.inputs[k] === 1 ? 0 : 1);
+        });
+      });
+
+      // Clock badge
+      const clkBadge = container.querySelector('#sim-clk-badge');
+      clkBadge.textContent = `CLK: ${s.clockValue}`;
+      clkBadge.className = `badge ${s.clockValue === 1 ? 'badge-high' : 'badge-neutral'}`;
+
+      // SVG Circuit
+      const svgWrap = container.querySelector('#sim-svg-container');
+      CircuitRenderer.renderFlipFlop(svgWrap, s);
+
+      // Output Monitor
+      const mon = container.querySelector('#sim-output-monitor');
+      const qClass = s.state.Q === 1 ? 'high' : (s.state.Q === 'X' ? 'invalid' : '');
+      const qbClass = s.state.QBar === 1 ? 'high' : (s.state.QBar === 'X' ? 'invalid' : '');
+      mon.innerHTML = `
+        <div class="output-metric"><span>Output Q</span><span style="display:flex;align-items:center;gap:8px;"><span class="led ${qClass}"></span><strong class="mono">${s.state.Q}</strong></span></div>
+        <div class="output-metric"><span>Output Q̅</span><span style="display:flex;align-items:center;gap:8px;"><span class="led ${qbClass}"></span><strong class="mono">${s.state.QBar}</strong></span></div>
+        <div class="output-metric"><span>Previous Q</span><strong class="mono">${s.previousState.Q}</strong></div>
+        <div class="output-metric"><span>Inputs</span><strong class="mono">${Object.entries(s.inputs).map(([k, v]) => `${k}=${v}`).join(', ')}</strong></div>
+        <div class="output-metric"><span>Operation</span><strong>${StateManager.escapeHtml(s.lastOperation)}</strong></div>
+        <div class="output-metric"><span>Last Transition</span><strong class="mono">${StateManager.escapeHtml(s.lastTransition)}</strong></div>
+      `;
+
+      // Explanation & Invalid alert
+      container.querySelector('#sim-explanation').textContent = s.explanation;
+      const invAlert = container.querySelector('#sim-invalid-alert');
+      if (s.type === 'SR' && s.state.Q === 'X') {
+        invAlert.classList.remove('hidden');
+      } else {
+        invAlert.classList.add('hidden');
+      }
+
+      // Educational notes
+      const notesMap = {
+        SR: 'In a clocked SR Flip-Flop, S=1 sets Q=1 and R=1 resets Q=0. S=1 & R=1 is forbidden because both outputs are forced simultaneously.',
+        JK: s.topology === 'master-slave'
+          ? 'Master-Slave JK: Master samples on CLK=1 while Slave is isolated; Slave updates on CLK=0, eliminating race-around.'
+          : 'JK Flip-Flop resolves the SR invalid state by toggling Q when J=1 and K=1.',
+        D: 'Setup Time (t_su) is the minimum time D must be stable before the clock edge; Hold Time (t_h) is the minimum time after the edge.',
+        T: 'With T=1, each active clock edge toggles Q, producing an output frequency equal to half the clock frequency (f_clk / 2).'
+      };
+      container.querySelector('#sim-edu-notes').textContent = notesMap[s.type] || '';
+    };
+
+    // Bind tabs & buttons
+    container.querySelectorAll('[data-ff-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ClockEngine.stop();
+        SimulationEngine.selectFlipFlop(btn.dataset.ffTab);
+        renderSimulator(container);
+      });
+    });
+
+    const topSel = container.querySelector('#sim-topology-select');
+    if (topSel) {
+      topSel.addEventListener('change', (e) => {
+        SimulationEngine.setTopology(e.target.value);
+        updateSimulatorUI();
+      });
+    }
+
+    container.querySelector('#sim-reset-btn').addEventListener('click', () => {
+      ClockEngine.stop();
+      SimulationEngine.reset();
+    });
+    container.querySelector('#sim-clk-pulse').addEventListener('click', () => {
+      ClockEngine.manualPulse();
+      CircuitRenderer.triggerPropagationAnimation(container.querySelector('#sim-svg-container'));
+    });
+    container.querySelector('#sim-clk-step').addEventListener('click', () => {
+      ClockEngine.singleStep();
+      CircuitRenderer.triggerPropagationAnimation(container.querySelector('#sim-svg-container'));
+    });
+    container.querySelector('#sim-clk-auto').addEventListener('click', (e) => {
+      if (ClockEngine.running && !ClockEngine.paused) {
+        ClockEngine.pause();
+        e.target.textContent = 'Resume Auto';
+      } else {
+        ClockEngine.start(() => {
+          CircuitRenderer.triggerPropagationAnimation(container.querySelector('#sim-svg-container'));
+        });
+        e.target.textContent = 'Pause Auto';
+      }
+    });
+    container.querySelector('#sim-clk-stop').addEventListener('click', () => {
+      ClockEngine.stop();
+      const autoBtn = container.querySelector('#sim-clk-auto');
+      if (autoBtn) autoBtn.textContent = 'Start Auto';
+    });
+    container.querySelector('#sim-edge-select').addEventListener('change', (e) => {
+      SimulationEngine.setClockEdge(e.target.value);
+    });
+    container.querySelector('#sim-freq-slider').addEventListener('input', (e) => {
+      ClockEngine.setFrequency(e.target.value);
+      container.querySelector('#sim-freq-val').textContent = e.target.value;
+    });
+
+    container.querySelector('#sim-anim-toggle').addEventListener('click', (e) => {
+      CircuitRenderer.animationPlaying = !CircuitRenderer.animationPlaying;
+      e.target.textContent = CircuitRenderer.animationPlaying ? 'Pause Anim' : 'Play Anim';
+    });
+    container.querySelector('#sim-anim-replay').addEventListener('click', () => {
+      CircuitRenderer.triggerPropagationAnimation(container.querySelector('#sim-svg-container'));
+    });
+    container.querySelector('#sim-zoom-in').addEventListener('click', () => {
+      CircuitRenderer.setZoom(CircuitRenderer.zoom + 0.15, container.querySelector('#sim-svg-container'), SimulationEngine.getSnapshot());
+    });
+    container.querySelector('#sim-zoom-out').addEventListener('click', () => {
+      CircuitRenderer.setZoom(CircuitRenderer.zoom - 0.15, container.querySelector('#sim-svg-container'), SimulationEngine.getSnapshot());
+    });
+    container.querySelector('#sim-zoom-reset').addEventListener('click', () => {
+      CircuitRenderer.setZoom(1, container.querySelector('#sim-svg-container'), SimulationEngine.getSnapshot());
+    });
+    container.querySelector('#sim-save-btn').addEventListener('click', () => {
+      ProjectManager.promptSaveSimulatorProject();
+    });
+
+    // Subscribe to simulation updates while on simulator route
+    const unsub = StateManager.on('sim:updated', () => {
+      if (Router.currentRoute === 'simulator') updateSimulatorUI();
+    });
+    const unsubRoute = StateManager.on('route:changed', ({ route }) => {
+      if (route !== 'simulator') {
+        unsub();
+        unsubRoute();
+        ClockEngine.stop();
+      }
+    });
+
+    updateSimulatorUI();
+  }
+
+  // =========================================================
+  // 3. DOCUMENTATION VIEW
+  // =========================================================
+  function renderDocumentation(container) {
+    const datasheets = CircuitRenderer.getDatasheets();
+    container.innerHTML = `
+      <div class="view-header">
+        <div>
+          <h1>Technical Documentation</h1>
+          <p class="view-subtitle">Architecture reference, component datasheets, digital logic equations, and QA verification checklist.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Flip-Flop Characteristic Equations</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Flip-Flop</th><th>Characteristic Equation</th><th>Key Constraint / Feature</th></tr></thead>
+              <tbody>
+                ${Object.values(FlipFlops).map(f => `
+                  <tr>
+                    <td><strong>${f.name}</strong></td>
+                    <td class="mono">${f.equation}</td>
+                    <td>${f.id === 'SR' ? 'S·R = 0 required' : (f.id === 'JK' ? 'Toggles on J=K=1' : (f.id === 'D' ? 'Single data input' : 'Divides frequency by 2'))}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Logic Gate Datasheet Reference</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+            ${Object.entries(datasheets).map(([key, d]) => `
+              <div style="padding:12px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--bg-surface-muted);">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                  <strong>${d.name}</strong>
+                  <code class="mono">${d.symbol}</code>
+                </div>
+                <p style="font-size:0.82rem;">${d.description}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Quality Assurance &amp; Verification Checklist</h3>
+          <ul style="font-size:0.875rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:6px;">
+            <li>✓ All 4 Flip-Flops (SR, JK, D, T) + Master-Slave JK evaluated deterministically.</li>
+            <li>✓ Rising &amp; Falling clock edges, Manual Pulse, Auto Clock, Pause, Single Step, and Reset verified.</li>
+            <li>✓ Timing waveforms &amp; Logic Analyzer capture actual simulation events with SVG/PNG/CSV export.</li>
+            <li>✓ Drag-and-drop Circuit Designer supports Edit &amp; Operate modes with Undo/Redo and Z-state detection.</li>
+            <li>✓ IndexedDB project persistence with strict JSON schema validation on import.</li>
+          </ul>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================
+  // 4. SETTINGS VIEW
+  // =========================================================
+  function renderSettings(container) {
+    const settings = StateManager.getSettings();
+    container.innerHTML = `
+      <div class="view-header">
+        <div>
+          <h1>Settings</h1>
+          <p class="view-subtitle">Customize appearance, simulation defaults, and local storage.</p>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:640px;display:flex;flex-direction:column;gap:16px;">
+        <div>
+          <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;">Theme Preference</label>
+          <select id="set-theme" class="select">
+            <option value="light" ${settings.theme === 'light' ? 'selected' : ''}>Light Mode</option>
+            <option value="dark" ${settings.theme === 'dark' ? 'selected' : ''}>Dark Mode</option>
+            <option value="system" ${settings.theme === 'system' ? 'selected' : ''}>System Default</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;">Default Clock Edge</label>
+          <select id="set-edge" class="select">
+            <option value="rising" ${settings.defaultClockEdge === 'rising' ? 'selected' : ''}>Rising Edge (0 → 1)</option>
+            <option value="falling" ${settings.defaultClockEdge === 'falling' ? 'selected' : ''}>Falling Edge (1 → 0)</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;">Simulation Speed Multiplier</label>
+          <select id="set-speed" class="select">
+            <option value="0.5" ${settings.simulationSpeed === 0.5 ? 'selected' : ''}>0.5x (Slow)</option>
+            <option value="1" ${settings.simulationSpeed === 1 ? 'selected' : ''}>1x (Normal)</option>
+            <option value="2" ${settings.simulationSpeed === 2 ? 'selected' : ''}>2x (Fast)</option>
+          </select>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;cursor:pointer;">
+          <input type="checkbox" id="set-reduced-motion" ${settings.reducedMotion ? 'checked' : ''} />
+          Enable Reduced Motion
+        </label>
+
+        <hr style="border:none;border-top:1px solid var(--border-subtle);" />
+
+        <div>
+          <button id="set-clear-data" class="btn btn-danger btn-sm">Clear Local Preferences &amp; History</button>
+        </div>
+      </div>
+    `;
+
+    container.querySelector('#set-theme').addEventListener('change', (e) => {
+      ThemeManager.setTheme(e.target.value);
+      StateManager.showToast('Theme updated', 'success', 1800);
+    });
+    container.querySelector('#set-edge').addEventListener('change', (e) => {
+      StateManager.saveSettings({ defaultClockEdge: e.target.value });
+      SimulationEngine.setClockEdge(e.target.value);
+      StateManager.showToast('Default clock edge updated', 'success', 1800);
+    });
+    container.querySelector('#set-speed').addEventListener('change', (e) => {
+      StateManager.saveSettings({ simulationSpeed: Number(e.target.value) });
+      StateManager.showToast('Simulation speed updated', 'success', 1800);
+    });
+    container.querySelector('#set-reduced-motion').addEventListener('change', (e) => {
+      StateManager.saveSettings({ reducedMotion: e.target.checked });
+    });
+    container.querySelector('#set-clear-data').addEventListener('click', () => {
+      StateManager.clearAllLocalData();
+      ThemeManager.apply();
+      StateManager.showToast('Local preferences and history cleared', 'info');
+      renderSettings(container);
+    });
+  }
+
+  // =========================================================
+  // 5. GLOBAL SEARCH & SHELL WIRING
+  // =========================================================
+  function initGlobalSearch() {
+    const input = document.getElementById('global-search-input');
+    const dropdown = document.getElementById('global-search-results');
+    if (!input || !dropdown) return;
+
+    const index = [
+      { label: 'SR Flip-Flop Simulator', cat: 'Simulator', route: 'simulator', ff: 'SR' },
+      { label: 'JK Flip-Flop Simulator', cat: 'Simulator', route: 'simulator', ff: 'JK' },
+      { label: 'D Flip-Flop Simulator', cat: 'Simulator', route: 'simulator', ff: 'D' },
+      { label: 'T Flip-Flop Simulator', cat: 'Simulator', route: 'simulator', ff: 'T' },
+      { label: 'Circuit Designer (Drag & Drop)', cat: 'Tool', route: 'designer' },
+      { label: 'Truth Table Explorer', cat: 'Analysis', route: 'truth-table' },
+      { label: 'Timing Diagram & Logic Analyzer', cat: 'Analysis', route: 'timing' },
+      { label: 'Learning Center & Comparison', cat: 'Academic', route: 'learning' },
+      { label: 'Virtual Experiment Lab (8 Experiments)', cat: 'Academic', route: 'virtual-lab' },
+      { label: 'Quiz & Assessment Center', cat: 'Academic', route: 'quiz' },
+      { label: 'My Saved Projects', cat: 'Storage', route: 'projects' },
+      { label: 'Technical Documentation', cat: 'Docs', route: 'documentation' }
+    ];
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+      const matches = index.filter(i => i.label.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q));
+      dropdown.innerHTML = matches.length
+        ? matches.map((m, idx) => `<div class="search-result-item" data-sr="${idx}"><span>${m.label}</span><span class="badge badge-neutral">${m.cat}</span></div>`).join('')
+        : '<div class="search-result-item">No results found</div>';
+      dropdown.classList.remove('hidden');
+
+      dropdown.querySelectorAll('[data-sr]').forEach(el => {
+        el.addEventListener('click', () => {
+          const item = matches[Number(el.dataset.sr)];
+          if (item.ff) SimulationEngine.selectFlipFlop(item.ff);
+          Router.navigate(item.route);
+          dropdown.classList.add('hidden');
+          input.value = '';
+        });
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+  }
+
+  function initShellControls() {
+    const sidebar = document.getElementById('sidebar');
+    const collapseBtn = document.getElementById('sidebar-collapse-btn');
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const backdrop = document.getElementById('sidebar-backdrop');
+
+    if (StateManager.getUIState().sidebarCollapsed) {
+      sidebar.classList.add('collapsed');
+    }
+
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        StateManager.saveUIState({ sidebarCollapsed: sidebar.classList.contains('collapsed') });
+      });
+    }
+
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', () => {
+        sidebar.classList.add('mobile-open');
+        backdrop.classList.add('active');
+      });
+    }
+
+    if (backdrop) {
+      backdrop.addEventListener('click', () => {
+        sidebar.classList.remove('mobile-open');
+        backdrop.classList.remove('active');
+      });
+    }
+
+    const modalClose = document.getElementById('modal-close-btn');
+    if (modalClose) modalClose.addEventListener('click', () => StateManager.closeModal());
+
+    const infoBtn = document.getElementById('app-info-btn');
+    if (infoBtn) {
+      infoBtn.addEventListener('click', () => {
+        StateManager.openModal({
+          title: 'About FlipFlop Lab Pro',
+          bodyHtml: `
+            <p style="margin-bottom:10px;"><strong>FlipFlop Lab Pro (v2.0)</strong> — Advanced Interactive Digital Electronics Virtual Laboratory.</p>
+            <p style="margin-bottom:10px;">Built with HTML5, CSS3, Vanilla JavaScript, SVG, and IndexedDB/LocalStorage. Runs 100% client-side with zero backend dependencies.</p>
+            <p><strong>Tagline:</strong> Learn. Build. Simulate. Analyze.</p>
+          `
+        });
+      });
+    }
+  }
+
+  // =========================================================
+  // 6. BOOTSTRAP APPLICATION
+  // =========================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    ThemeManager.init();
+    SimulationEngine.init();
+    initShellControls();
+    initGlobalSearch();
+
+    Router.register('dashboard', renderDashboard);
+    Router.register('simulator', renderSimulator);
+    Router.register('designer', (c) => CircuitBuilder.render(c));
+    Router.register('truth-table', (c) => TruthTableExplorer.render(c));
+    Router.register('timing', (c) => WaveformEngine.renderTimingView(c));
+    Router.register('learning', (c) => LearningCenter.render(c));
+    Router.register('virtual-lab', (c) => ExperimentLab.render(c));
+    Router.register('quiz', (c) => QuizEngine.render(c));
+    Router.register('projects', (c) => ProjectManager.render(c));
+    Router.register('documentation', renderDocumentation);
+    Router.register('settings', renderSettings);
+
+    Router.init();
+  });
+})(window);

@@ -1,0 +1,109 @@
+/* Vercel Geist Light Theme (Default) */
+:root,
+[data-theme="light"] {
+  --bg-app: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-surface-muted: #f2f2f2;
+  --bg-hover: #f2f2f2;
+  --bg-active: #ebebeb;
+
+  --text-primary: #171717;
+  --text-secondary: #4d4d4d;
+  --text-muted: #8f8f8f;
+  --text-faint: #a1a1a1;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #ebebeb;
+  --border-strong: #d4d4d4;
+
+  /* Vercel Ink Primary & Link Blue */
+  --accent-primary: #171717;
+  --accent-primary-hover: #2e2e2e;
+  --accent-primary-soft: rgba(0, 112, 243, 0.08);
+  --accent-link: #0070f3;
+  --accent-secondary: #0070f3;
+
+  /* Digital Logic Signal Colors */
+  --sig-low: #8f8f8f;
+  --sig-low-bg: #f2f2f2;
+  --sig-high: #0070f3;
+  --sig-high-glow: rgba(0, 112, 243, 0.28);
+  --sig-high-bg: #d3e5ff;
+  --sig-unknown: #f5a623;
+  --sig-unknown-bg: #ffefcf;
+  --sig-invalid: #ee0000;
+  --sig-invalid-bg: rgba(238, 0, 0, 0.08);
+  --sig-z: #a1a1a1;
+  --sig-clock: #7928ca;
+
+  /* SVG Canvas */
+  --canvas-bg: #ffffff;
+  --canvas-grid: #ebebeb;
+  --gate-fill: #ffffff;
+  --gate-stroke: #171717;
+  --wire-inactive: #a1a1a1;
+
+  /* Elevation (0 Flat, 1 Whisper, 2 Floating) */
+  --shadow-sm: 0px 1px 1px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0px 2px 2px rgba(0, 0, 0, 0.04), 0px 8px 16px -4px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0px 4px 8px rgba(0, 0, 0, 0.06), 0px 16px 32px -4px rgba(0, 0, 0, 0.1);
+}
+
+/* Vercel Geist Dark Theme */
+[data-theme="dark"] {
+  --bg-app: #000000;
+  --bg-surface: #0a0a0a;
+  --bg-surface-elevated: #111111;
+  --bg-surface-muted: #171717;
+  --bg-hover: #171717;
+  --bg-active: #1f1f1f;
+
+  --text-primary: #ededed;
+  --text-secondary: #a1a1a1;
+  --text-muted: #737373;
+  --text-faint: #525252;
+  --text-inverse: #000000;
+
+  --border-subtle: #262626;
+  --border-strong: #333333;
+
+  --accent-primary: #ededed;
+  --accent-primary-hover: #ffffff;
+  --accent-primary-soft: rgba(50, 145, 255, 0.14);
+  --accent-link: #3291ff;
+  --accent-secondary: #3291ff;
+
+  /* Digital Logic Signal Colors */
+  --sig-low: #737373;
+  --sig-low-bg: #171717;
+  --sig-high: #3291ff;
+  --sig-high-glow: rgba(50, 145, 255, 0.35);
+  --sig-high-bg: rgba(50, 145, 255, 0.16);
+  --sig-unknown: #f5a623;
+  --sig-unknown-bg: rgba(245, 166, 35, 0.15);
+  --sig-invalid: #ff4d4d;
+  --sig-invalid-bg: rgba(255, 77, 77, 0.15);
+  --sig-z: #525252;
+  --sig-clock: #50e3c2;
+
+  /* SVG Canvas */
+  --canvas-bg: #0a0a0a;
+  --canvas-grid: #1f1f1f;
+  --gate-fill: #111111;
+  --gate-stroke: #ededed;
+  --wire-inactive: #525252;
+
+  --shadow-sm: 0px 1px 1px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0px 2px 4px rgba(0, 0, 0, 0.5), 0px 8px 16px -4px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0px 4px 12px rgba(0, 0, 0, 0.6), 0px 16px 32px -4px rgba(0, 0, 0, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
