@@ -291,7 +291,7 @@
               <span class="card-title">Live Timing Waveform</span>
               <button id="sim-open-timing" class="btn btn-secondary btn-sm">Full Analyzer →</button>
             </div>
-            <div id="sim-mini-waveform" class="waveform-container" style="max-height:220px;"></div>
+            <div id="sim-mini-waveform" class="waveform-container"></div>
           </div>
         </div>
 

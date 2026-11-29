@@ -189,17 +189,23 @@
       const steerGate = isNand ? 'NAND' : 'AND';
       const latchGate = isNand ? 'NAND' : 'NOR';
 
-      const topSteerOut = isNand ? (S && clk ? 0 : 1) : (S && clk ? 1 : 0);
-      const botSteerOut = isNand ? (R && clk ? 0 : 1) : (R && clk ? 1 : 0);
+      // Standard textbook topology:
+      // - NOR latch: Top gate receives R_steer -> Q, Bottom gate receives S_steer -> QBar
+      // - NAND latch: Top gate receives S_steer_bar -> Q, Bottom gate receives R_steer_bar -> QBar
+      const topInput = isNand ? S : R;
+      const botInput = isNand ? R : S;
+      const topLabel = isNand ? 'S' : 'R';
+      const botLabel = isNand ? 'R' : 'S';
 
-      // Note: In NOR latch, top gate receives R_steer and produces Q, bottom receives S_steer and produces QBar.
-      // In NAND latch, top gate receives S_steer(bar) and produces Q, bottom receives R_steer(bar) and produces QBar.
+      const topSteerOut = isNand ? (topInput && clk ? 0 : 1) : (topInput && clk ? 1 : 0);
+      const botSteerOut = isNand ? (botInput && clk ? 0 : 1) : (botInput && clk ? 1 : 0);
+
       return `
         <!-- Input Wires -->
-        ${this.wire('M 90 100 L 210 100', S, 1)}
+        ${this.wire('M 90 100 L 210 100', topInput, 1)}
         ${this.wire('M 90 200 L 160 200 L 160 124 L 210 124', clk, 1)}
         ${this.wire('M 160 200 L 160 276 L 210 276', clk, 1)}
-        ${this.wire('M 90 300 L 210 300', R, 1)}
+        ${this.wire('M 90 300 L 210 300', botInput, 1)}
 
         <!-- Steering Gate Outputs to Latch -->
         ${this.wire('M 264 112 L 420 112', topSteerOut, 2)}
@@ -221,15 +227,15 @@
         ${this.signalTag(330, 288, botSteerOut)}
 
         <!-- Gates -->
-        ${this.gate(steerGate, 210, 112, `${steerGate}1`)}
-        ${this.gate(steerGate, 210, 288, `${steerGate}2`)}
+        ${this.gate(steerGate, 210, 112, `${steerGate}1 (${topLabel})`)}
+        ${this.gate(steerGate, 210, 288, `${steerGate}2 (${botLabel})`)}
         ${this.gate(latchGate, 420, 124, `${latchGate}1`)}
         ${this.gate(latchGate, 420, 276, `${latchGate}2`)}
 
         <!-- Terminals -->
-        ${this.terminal(90, 100, 'S', S, false)}
+        ${this.terminal(90, 100, topLabel, topInput, false)}
         ${this.terminal(90, 200, 'CLK', clk, false)}
-        ${this.terminal(90, 300, 'R', R, false)}
+        ${this.terminal(90, 300, botLabel, botInput, false)}
         ${this.terminal(660, 124, 'Q', Q, true)}
         ${this.terminal(660, 276, 'Q̅', QBar, true)}
 
