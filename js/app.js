@@ -531,31 +531,88 @@
       <div class="view-header">
         <div>
           <h1>Technical Documentation</h1>
-          <p class="view-subtitle">Architecture reference, component datasheets, digital logic equations, and QA verification checklist.</p>
+          <p class="view-subtitle">Complete academic reference, system architecture, Flip-Flop theory, component datasheets, and user manual.</p>
         </div>
+        <button id="doc-print-btn" class="btn btn-secondary btn-sm no-print">Print / Export PDF</button>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Author & Project Information -->
         <div class="card">
-          <h3 style="margin-bottom:10px;">Flip-Flop Characteristic Equations</h3>
+          <div class="card-header">
+            <span class="card-title">Project &amp; Developer Information</span>
+            <span class="badge badge-accent">Academic Project</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+            <div class="output-metric"><span>Developer</span><strong>Abhishek Kumar</strong></div>
+            <div class="output-metric"><span>Roll Number</span><strong class="mono">202610101050043</strong></div>
+            <div class="output-metric"><span>Application</span><strong>FlipFlop Lab</strong></div>
+            <div class="output-metric"><span>Domain</span><strong>Digital Electronics &amp; Sequential Logic</strong></div>
+          </div>
+          <p style="margin-top:12px;font-size:0.875rem;">
+            <strong>Overview:</strong> FlipFlop Lab is a 100% client-side Digital Electronics Virtual Laboratory built with HTML5, CSS3, Vanilla JavaScript, SVG graphics, and IndexedDB/LocalStorage. It combines interactive gate-level circuit simulation, deterministic clock control, real-time timing waveforms, drag-and-drop circuit design, and guided virtual experiments without requiring any backend server.
+          </p>
+        </div>
+
+        <!-- System Architecture -->
+        <div class="card">
+          <h3 style="margin-bottom:10px;">1. System Architecture &amp; Core Modules</h3>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Flip-Flop</th><th>Characteristic Equation</th><th>Key Constraint / Feature</th></tr></thead>
+              <thead><tr><th>Module</th><th>File</th><th>Responsibility</th></tr></thead>
               <tbody>
-                ${Object.values(FlipFlops).map(f => `
-                  <tr>
-                    <td><strong>${f.name}</strong></td>
-                    <td class="mono">${f.equation}</td>
-                    <td>${f.id === 'SR' ? 'S·R = 0 required' : (f.id === 'JK' ? 'Toggles on J=K=1' : (f.id === 'D' ? 'Single data input' : 'Divides frequency by 2'))}</td>
-                  </tr>
-                `).join('')}
+                <tr><td><strong>Simulation Engine</strong></td><td class="mono">js/simulation-engine.js</td><td>Single source of truth for inputs, state transitions (0, 1, X), clock-edge evaluation, and event history.</td></tr>
+                <tr><td><strong>Clock Engine</strong></td><td class="mono">js/clock-engine.js</td><td>Deterministic manual pulse, auto clock (0.5–4 Hz), pause/resume, single step, and rising/falling edge selection.</td></tr>
+                <tr><td><strong>Flip-Flop Models</strong></td><td class="mono">js/flipflops/*.js</td><td>Pure logic evaluation, truth tables, characteristic tables, and excitation tables for SR, JK, D, and T Flip-Flops.</td></tr>
+                <tr><td><strong>SVG Circuit Renderer</strong></td><td class="mono">js/circuit-renderer.js</td><td>Orthogonal gate-level SVG schematics, signal color/text indicators, staged propagation animations, and datasheets.</td></tr>
+                <tr><td><strong>Waveform &amp; Analyzer</strong></td><td class="mono">js/waveform-engine.js</td><td>Real-time digital timing diagrams from simulation history with event inspection and SVG/PNG/CSV export.</td></tr>
+                <tr><td><strong>Circuit Designer</strong></td><td class="mono">js/circuit-builder.js</td><td>Drag-and-drop logic canvas with Edit/Operate modes, bidirectional wiring, Auto Clock, Undo/Redo, and Presets.</td></tr>
+                <tr><td><strong>Virtual Lab &amp; Reports</strong></td><td class="mono">js/experiment-lab.js</td><td>8 guided experiments with live observation recording, viva questions, and Print/PDF lab report generation.</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
+        <!-- Flip-Flop Theory & Equations -->
         <div class="card">
-          <h3 style="margin-bottom:10px;">Logic Gate Datasheet Reference</h3>
+          <h3 style="margin-bottom:10px;">2. Flip-Flop Characteristic Equations &amp; Theory</h3>
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table class="data-table">
+              <thead><tr><th>Flip-Flop</th><th>Inputs</th><th>Characteristic Equation</th><th>Behavior &amp; Special Notes</th></tr></thead>
+              <tbody>
+                ${Object.values(FlipFlops).map(f => `
+                  <tr>
+                    <td><strong>${f.name}</strong></td>
+                    <td class="mono">${f.inputs.join(', ')}, CLK</td>
+                    <td class="mono">${f.equation}</td>
+                    <td>${f.id === 'SR'
+                      ? 'Set (1,0), Reset (0,1), Hold (0,0). S=1, R=1 is forbidden (Q=X).'
+                      : (f.id === 'JK'
+                        ? 'Eliminates SR invalid state; toggles (Q̅) when J=1, K=1. Includes Master-Slave mode.'
+                        : (f.id === 'D'
+                          ? 'Stores input D on active clock edge (Q+ = D). Used in registers and memory.'
+                          : 'Holds when T=0; toggles when T=1. Divides clock frequency by 2 (f_out = f_clk / 2).'))}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+            <div class="sim-explanation-box">
+              <strong>SR Forbidden State (S=1, R=1):</strong> Driving both Set and Reset HIGH simultaneously forces both cross-coupled latch outputs to the same logic level, violating Q̅ = NOT(Q) and causing an unpredictable race when the clock returns LOW.
+            </div>
+            <div class="sim-explanation-box">
+              <strong>Race-Around &amp; Master-Slave JK:</strong> In level-triggered JK latches with J=K=1, the output toggles continuously while CLK=1. Edge-triggering or a two-stage Master-Slave JK (Master samples at CLK=1, Slave updates at CLK=0) eliminates this condition.
+            </div>
+            <div class="sim-explanation-box">
+              <strong>Setup Time (t_su) &amp; Hold Time (t_h):</strong> For reliable edge-triggered sampling (especially in D Flip-Flops), data input must remain stable for t_su before the active clock edge and for t_h after the edge.
+            </div>
+          </div>
+        </div>
+
+        <!-- Logic Gate Datasheet Reference -->
+        <div class="card">
+          <h3 style="margin-bottom:10px;">3. Logic Gate Datasheet Reference</h3>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
             ${Object.entries(datasheets).map(([key, d]) => `
               <div style="padding:12px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--bg-surface-muted);">
@@ -563,24 +620,30 @@
                   <strong>${d.name}</strong>
                   <code class="mono">${d.symbol}</code>
                 </div>
-                <p style="font-size:0.82rem;">${d.description}</p>
+                <p style="font-size:0.82rem;margin-bottom:6px;">${d.description}</p>
+                <div style="font-size:0.75rem;color:var(--text-muted);"><strong>Use:</strong> ${d.applications}</div>
               </div>
             `).join('')}
           </div>
         </div>
 
+        <!-- User Guide & QA Checklist -->
         <div class="card">
-          <h3 style="margin-bottom:10px;">Quality Assurance &amp; Verification Checklist</h3>
+          <h3 style="margin-bottom:10px;">4. Quick User Guide &amp; Verification</h3>
           <ul style="font-size:0.875rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:6px;">
-            <li>✓ All 4 Flip-Flops (SR, JK, D, T) + Master-Slave JK evaluated deterministically.</li>
-            <li>✓ Rising &amp; Falling clock edges, Manual Pulse, Auto Clock, Pause, Single Step, and Reset verified.</li>
-            <li>✓ Timing waveforms &amp; Logic Analyzer capture actual simulation events with SVG/PNG/CSV export.</li>
-            <li>✓ Drag-and-drop Circuit Designer supports Edit &amp; Operate modes with Undo/Redo and Z-state detection.</li>
-            <li>✓ IndexedDB project persistence with strict JSON schema validation on import.</li>
+            <li>• <strong>Flip-Flop Simulator:</strong> Select SR, JK, D, or T, toggle input switches, choose Rising/Falling clock edge, and use Clock Pulse or Auto Clock. Click any gate in the SVG to view its datasheet.</li>
+            <li>• <strong>Circuit Designer:</strong> Drag or click components in Edit Mode, click any two pins (output ↔ input) to wire, load presets, or switch to Operate Mode / Auto Clock to test live circuits.</li>
+            <li>• <strong>Timing Analyzer:</strong> Inspect clock edges and state transitions from actual simulation history, and export waveforms as SVG, PNG, or CSV.</li>
+            <li>• <strong>Virtual Lab:</strong> Perform all 8 guided experiments, record live simulation observations, and print/export complete lab reports.</li>
           </ul>
         </div>
       </div>
     `;
+
+    const printBtn = container.querySelector('#doc-print-btn');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => window.print());
+    }
   }
 
   // =========================================================
