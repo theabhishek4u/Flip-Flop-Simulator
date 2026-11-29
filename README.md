@@ -23,3 +23,7 @@ Open `index.html` directly in any modern browser, or serve via any static HTTP s
 ```bash
 python -m http.server 8080
 ```
+
+## Copyright & License
+
+© 2026 **Abhishek Kumar** (Roll No: `202610101050043`). Licensed under the [MIT License](LICENSE).
