@@ -25,6 +25,10 @@
     },
 
     getEffectiveTheme() {
+      const urlTheme = new URLSearchParams(window.location.search).get('theme');
+      if (urlTheme === 'light' || urlTheme === 'dark') {
+        return urlTheme;
+      }
       const pref = StateManager.getSettings().theme;
       if (pref === 'system') {
         return this.mediaQuery && this.mediaQuery.matches ? 'dark' : 'light';
