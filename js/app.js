@@ -146,7 +146,7 @@
       <section class="hero-banner">
         <div class="hero-content">
           <span class="hero-tag">Learn. Build. Simulate. Analyze.</span>
-          <h1 class="hero-title">FLIPFLOP LAB</h1>
+          <h1 class="hero-title">FLIP-FLOP SIMULATOR</h1>
           <p class="hero-subtitle">Explore Digital Electronics Through Real-Time Interactive Simulation.</p>
           <div class="hero-actions">
             <button class="btn btn-primary btn-lg" id="dash-launch-sim">Launch Simulator</button>
@@ -546,11 +546,11 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
             <div class="output-metric"><span>Developer</span><strong>Abhishek Kumar</strong></div>
             <div class="output-metric"><span>Roll Number</span><strong class="mono">202610101050043</strong></div>
-            <div class="output-metric"><span>Application</span><strong>FlipFlop Lab</strong></div>
+            <div class="output-metric"><span>Application</span><strong>Flip-Flop Simulator</strong></div>
             <div class="output-metric"><span>Domain</span><strong>Digital Electronics &amp; Sequential Logic</strong></div>
           </div>
           <p style="margin-top:12px;font-size:0.875rem;">
-            <strong>Overview:</strong> FlipFlop Lab is a 100% client-side Digital Electronics Virtual Laboratory built with HTML5, CSS3, Vanilla JavaScript, SVG graphics, and IndexedDB/LocalStorage. It combines interactive gate-level circuit simulation, deterministic clock control, real-time timing waveforms, drag-and-drop circuit design, and guided virtual experiments without requiring any backend server.
+            <strong>Overview:</strong> Flip-Flop Simulator is a 100% client-side Digital Electronics Virtual Laboratory built with HTML5, CSS3, Vanilla JavaScript, SVG graphics, and IndexedDB/LocalStorage. It combines interactive gate-level circuit simulation, deterministic clock control, real-time timing waveforms, drag-and-drop circuit design, and guided virtual experiments without requiring any backend server.
           </p>
         </div>
 

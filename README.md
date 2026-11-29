@@ -1,8 +1,8 @@
-# FlipFlop Lab Pro
+# Flip-Flop Simulator
 
 **Learn. Build. Simulate. Analyze.**
 
-FlipFlop Lab Pro is a browser-based Digital Electronics Virtual Laboratory built with HTML5, CSS3, and Vanilla JavaScript (SVG + IndexedDB + LocalStorage) with zero backend dependencies.
+Flip-Flop Simulator is a browser-based Digital Electronics Virtual Laboratory built with HTML5, CSS3, and Vanilla JavaScript (SVG + IndexedDB + LocalStorage) with zero backend dependencies.
 
 ## Features
 
