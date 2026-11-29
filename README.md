@@ -2,28 +2,104 @@
 
 **Learn. Build. Simulate. Analyze.**
 
-Flip-Flop Simulator is a browser-based Digital Electronics Virtual Laboratory built with HTML5, CSS3, and Vanilla JavaScript (SVG + IndexedDB + LocalStorage) with zero backend dependencies.
+An interactive, zero-backend **Digital Electronics Virtual Laboratory** built with **HTML5, CSS3, Vanilla JavaScript, SVG, IndexedDB, and LocalStorage**. Designed for **MEC1013 (Digital Electronics and Computer Organization)** to help students visualize, simulate, design, and analyze sequential logic circuits in real time.
 
-## Features
+---
 
-- **4 Interactive Flip-Flop Simulators:** SR (NOR/NAND topologies), JK (Edge-Triggered & Master-Slave), D, and T Flip-Flops.
-- **Deterministic Simulation & Clock Engine:** Rising/falling edge selection, manual pulse, auto clock, pause/resume, single-step, and adjustable frequency.
-- **SVG Circuit Renderer:** Animated signal propagation, color + text signal labels (`0`, `1`, `X`, `Z`), zoom/fit controls, and clickable component datasheets.
-- **Truth Table Explorer:** Basic, Characteristic, Excitation, and State Transition tables with live row highlighting, filtering, CSV export, and click-to-load into simulator.
-- **Timing Diagram & Logic Analyzer:** Real-time waveforms generated from actual simulation history, event inspector, zoom, SVG/PNG export, and CSV log export.
-- **Drag-and-Drop Circuit Designer:** Categorized component palette, pin-to-pin wiring, Edit/Operate modes, Undo/Redo, Copy/Paste, and IndexedDB project saving.
-- **Virtual Experiment Lab & Report Generator:** 8 guided experiments with live observation recording, viva questions, CSV export, and Print/PDF lab reports.
-- **Guided Learning Mode & Quiz Center:** Step-by-step "Show Me How It Works" demonstrations, Flip-Flop comparison table, and timed/untimed quizzes.
-- **Light, Dark & System Themes:** Accessible contrast and responsive layout for desktop, tablet, and mobile.
+## Key Features
+
+- **4 Interactive Flip-Flop Simulators**
+  - **SR Flip-Flop:** Clocked NOR & NAND cross-coupled topologies with forbidden state (`S=1, R=1`) detection and explanation.
+  - **JK Flip-Flop:** Edge-triggered JK and separate **Master-Slave JK** two-stage mode eliminating the race-around condition.
+  - **D Flip-Flop:** Edge-triggered data storage (`Q+ = D`) with setup/hold time educational notes.
+  - **T Flip-Flop:** Toggle operation (`Q+ = T ⊕ Q`) and divide-by-2 frequency division (`f_out = f_clk / 2`).
+- **Orthogonal SVG Circuit Engine**
+  - Clean 90° schematic routing with junction dots, intermediate signal tags (`0`, `1`, `X`), and staged signal propagation animations.
+  - Click any logic gate (`AND`, `NAND`, `NOR`, `NOT`, `XOR`) to inspect its datasheet and truth table.
+- **Deterministic Clock & Live Timing Waveform**
+  - Manual Clock Pulse, Single Step, Auto Clock (`0.5–4 Hz`), Pause/Resume, Stop, and Rising/Falling edge selection.
+  - Real-time digital waveforms generated from actual simulation history with SVG, PNG, and CSV export.
+- **Drag-and-Drop Circuit Designer**
+  - 21 categorized components (Inputs, Logic Gates, Sequential Flip-Flops, Outputs).
+  - **Edit Mode** & **Operate Mode**, bidirectional pin-to-pin wiring with live rubber-band preview, **Auto Clock**, 30-step Undo/Redo, Copy/Paste, keyboard shortcuts (`Del`, `Ctrl+Z`, `Ctrl+Y`, `Esc`), and 1-click circuit presets.
+- **Guided Learning & Virtual Experiment Lab**
+  - **"Show Me How It Works"** step-by-step automated circuit walkthroughs + Flip-Flop comparison matrix.
+  - **8 Guided Virtual Experiments** with live observation recording, viva questions, CSV export, and Print/PDF lab reports.
+- **Vercel Geist Light & Dark Themes**
+  - Crisp monochrome hairline UI with Light, Dark, and System Default themes, global search, and responsive desktop/tablet/mobile layout.
+
+---
+
+## Project Structure
+
+```text
+Digital/
+├── index.html                          # Application shell, sidebar, topbar & search
+├── LICENSE                             # MIT License (Abhishek Kumar)
+├── README.md                           # Project documentation
+├── Project_Report_Flip_Flop_Abhishek_Kumar.pdf
+├── Research_Paper_Flip_Flop_Simulator_Abhishek_Kumar.pdf
+├── assets/
+│   ├── icons/favicon.svg               # Custom Flip-Flop IC SVG icon
+│   └── images/abhishek-kumar.jpg       # Developer profile avatar
+├── css/
+│   ├── reset.css                       # CSS reset
+│   ├── variables.css                   # Geist typography, spacing & radius tokens
+│   ├── themes.css                      # Light & Dark mode color variables
+│   ├── global.css                      # Base styles & view entrance animations
+│   ├── layout.css                      # Sidebar, topbar, profile & footer layout
+│   ├── components.css                  # Buttons, cards, switches, LEDs, modals & toasts
+│   ├── dashboard.css                   # Hero mesh gradient & quick-access diagram cards
+│   ├── simulator.css                   # Simulator 3-column grid, wires & segmented tabs
+│   ├── circuit-designer.css            # Palette & SVG designer canvas styles
+│   ├── waveform.css                    # Timing diagram & event inspector styles
+│   └── responsive.css                  # Tablet & mobile drawer breakpoints
+└── js/
+    ├── app.js                          # Views, global search & attribution guard
+    ├── router.js                       # Hash-based SPA router
+    ├── state-manager.js                # LocalStorage persistence, event bus & UI helpers
+    ├── theme-manager.js                # Light / Dark / System theme controller
+    ├── simulation-engine.js            # Deterministic 4-valued logic & event history
+    ├── clock-engine.js                 # Manual, single-step & auto clock generator
+    ├── circuit-renderer.js             # Orthogonal SVG schematics & gate datasheets
+    ├── circuit-builder.js              # Drag-and-drop Circuit Designer & presets
+    ├── truth-table.js                  # Basic, Characteristic, Excitation & Transition tables
+    ├── waveform-engine.js              # Live SVG timing waveforms & PNG/SVG export
+    ├── logic-analyzer.js               # Chronological event log & CSV export
+    ├── learning.js                     # Guided lessons & Flip-Flop comparison
+    ├── experiment-lab.js               # 8 guided virtual experiments
+    ├── quiz-engine.js                  # Interactive quiz & assessment engine
+    ├── project-manager.js              # IndexedDB project save/import/export
+    └── report-generator.js             # Printable experiment report generator
+```
+
+---
 
 ## Running Locally
 
-Open `index.html` directly in any modern browser, or serve via any static HTTP server:
+No build step or backend server is required.
+
+1. **Direct Browser Launch:** Open `index.html` directly in any modern browser.
+2. **Local Static Server (Optional):**
 
 ```bash
 python -m http.server 8080
 ```
 
+Then visit `http://localhost:8080`.
+
+---
+
+## Author & Academic Details
+
+- **Developer:** Abhishek Kumar
+- **Roll Number:** `202610101050043`
+- **Course:** Digital Electronics and Computer Organization (`MEC1013`) — MCA (1st Year / 1st Sem.)
+- **Institution:** Shri Ramswaroop Memorial University (Department of CSIS)
+- **Repository:** [theabhishek4u/Flip-Flop-Simulator](https://github.com/theabhishek4u/Flip-Flop-Simulator)
+
+---
+
 ## Copyright & License
 
-© 2026 **Abhishek Kumar** (Roll No: `202610101050043`). Licensed under the [MIT License](LICENSE).
+© 2026 **Abhishek Kumar**. Licensed under the [MIT License](LICENSE).
